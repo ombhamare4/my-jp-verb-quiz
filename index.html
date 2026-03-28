@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Japanese Verb Master</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/style.css" />
+    <script rel="stylesheet" src="./src/script.js"></script>
+  </head>
+  <body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+
+    <div class="app-window" id="main-window">
+      <!-- Navigation -->
+      <div id="nav-bar" class="flex justify-between items-center mb-6 hidden">
+        <button
+          onclick="exitToHome()"
+          class="text-sm font-bold opacity-60 hover:opacity-100 flex items-center gap-2"
+        >
+          <svg
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-width="3" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+          </svg>
+          EXIT
+        </button>
+        <div
+          id="test-type-indicator"
+          class="px-4 py-1.5 bg-white/50 rounded-full text-[10px] font-black tracking-widest uppercase"
+        >
+          General Test
+        </div>
+      </div>
+
+      <!-- HOME SCREEN -->
+      <div id="screen-start" class="screen">
+        <div class="flex flex-col md:flex-row gap-8 items-center mb-10 mt-6">
+          <div class="text-left flex-1">
+            <h1 class="text-5xl font-extrabold mb-4 tracking-tight">
+              Verb Master
+            </h1>
+            <p class="text-lg opacity-60 mb-8 leading-relaxed">
+              Master 419 essential Dynamic verbs through precision training and
+              repetition.
+            </p>
+            <div class="flex flex-col gap-4">
+              <button class="btn-pill" onclick="showSettings()">
+                <svg
+                  width="20"
+                  height="20"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-width="2"
+                    d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"
+                  ></path>
+                  <path
+                    stroke-width="2"
+                    d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  ></path>
+                </svg>
+                Start Mastery Session
+              </button>
+              <div class="flex gap-4">
+                <button
+                  id="btn-resume"
+                  class="btn-outline flex-1 hidden"
+                  onclick="resumeTest()"
+                >
+                  Resume Progress
+                </button>
+                <button class="btn-outline flex-1" onclick="showDashboard()">
+                  Verb List
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4 w-full md:w-80">
+            <div class="stat-card">
+              <div class="text-[10px] font-black opacity-30 uppercase mb-1">
+                Global Mastery
+              </div>
+              <div class="text-3xl font-extrabold" id="home-stat-mastery">
+                0%
+              </div>
+            </div>
+            <div
+              class="stat-card cursor-pointer hover:bg-orange-50 transition"
+              onclick="showDashboard()"
+            >
+              <div class="text-[10px] font-black opacity-30 uppercase mb-1">
+                Weak Focus
+              </div>
+              <div
+                class="text-3xl font-extrabold text-orange-500"
+                id="home-stat-weak"
+              >
+                0
+              </div>
+            </div>
+            <div class="stat-card col-span-2">
+              <div class="text-[10px] font-black opacity-30 uppercase mb-1">
+                Verb Database
+              </div>
+              <div class="flex items-center gap-4 mt-2">
+                <div
+                  class="flex-1 h-2 bg-gray-100 rounded-full overflow-hidden"
+                >
+                  <div
+                    id="home-stat-progress-bar"
+                    class="h-full bg-orange-400"
+                    style="width: 0%"
+                  ></div>
+                </div>
+                <div class="text-xs font-bold" id="home-stat-count">0/419</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS SCREEN -->
+      <div id="screen-settings" class="screen hidden">
+        <div class="mb-8">
+          <h2 class="text-3xl font-extrabold">Session Config</h2>
+          <p class="text-sm opacity-50">Set up your quiz parameters below.</p>
+        </div>
+
+        <div class="space-y-6 flex-1 overflow-y-auto pr-2 scroller">
+          <!-- Level -->
+          <div class="bg-white/30 p-5 rounded-3xl">
+            <div class="flex justify-between items-center mb-3">
+              <div>
+                <p class="font-bold">Difficulty Levels</p>
+                <p class="text-[10px] opacity-60">
+                  Filter the verb pool by JLPT N5 or N4 grades.
+                </p>
+              </div>
+            </div>
+            <div class="flex gap-4">
+              <label
+                class="flex-1 p-4 bg-white/60 rounded-2xl cursor-pointer flex items-center gap-3 border-2 border-transparent hover:border-orange-200 transition"
+              >
+                <input
+                  type="checkbox"
+                  id="level-n5"
+                  checked
+                  class="w-5 h-5 accent-orange-500"
+                />
+                <div>
+                  <div class="font-bold">JLPT N5</div>
+                  <div class="text-[10px] opacity-50" id="count-n5">
+                    157 Items
+                  </div>
+                </div>
+              </label>
+              <label
+                class="flex-1 p-4 bg-white/60 rounded-2xl cursor-pointer flex items-center gap-3 border-2 border-transparent hover:border-orange-200 transition"
+              >
+                <input
+                  type="checkbox"
+                  id="level-n4"
+                  checked
+                  class="w-5 h-5 accent-orange-500"
+                />
+                <div>
+                  <div class="font-bold">JLPT N4</div>
+                  <div class="text-[10px] opacity-50" id="count-n4">
+                    262 Items
+                  </div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Display Script -->
+          <div class="bg-white/30 p-5 rounded-3xl">
+            <div>
+              <p class="font-bold">Display Script</p>
+              <p class="text-[10px] opacity-60 mb-3">
+                Choose the writing system for Japanese questions.
+              </p>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <label class="script-option cursor-pointer">
+                <input
+                  type="radio"
+                  name="script-mode"
+                  value="hiragana"
+                  checked
+                  class="hidden"
+                />
+                <div
+                  class="p-4 bg-white/60 rounded-xl text-center border-2 border-transparent font-bold text-sm transition"
+                >
+                  Hiragana
+                </div>
+              </label>
+              <label class="script-option cursor-pointer">
+                <input
+                  type="radio"
+                  name="script-mode"
+                  value="kanji"
+                  class="hidden"
+                />
+                <div
+                  class="p-4 bg-white/60 rounded-xl text-center border-2 border-transparent font-bold text-sm transition"
+                >
+                  Kanji
+                </div>
+              </label>
+              <label class="script-option cursor-pointer">
+                <input
+                  type="radio"
+                  name="script-mode"
+                  value="both"
+                  class="hidden"
+                />
+                <div
+                  class="p-4 bg-white/60 rounded-xl text-center border-2 border-transparent font-bold text-sm transition"
+                >
+                  Both
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Direction -->
+            <div class="bg-white/30 p-5 rounded-3xl">
+              <p class="font-bold">Language Flow</p>
+              <p class="text-[10px] opacity-60 mb-3">
+                Japanese prompts or English prompts.
+              </p>
+              <select
+                id="direction-mode"
+                class="w-full p-4 rounded-2xl bg-white/60 border-none font-bold text-sm"
+              >
+                <option value="jp-en">Japanese → English</option>
+                <option value="en-jp">English → Japanese</option>
+              </select>
+            </div>
+            <!-- Random -->
+            <div class="bg-white/30 p-5 rounded-3xl">
+              <p class="font-bold">Sequence</p>
+              <p class="text-[10px] opacity-60 mb-3">
+                Display questions in a random mix.
+              </p>
+              <label
+                class="flex items-center gap-3 p-4 bg-white/60 rounded-2xl cursor-pointer border-2 border-transparent hover:border-orange-200 transition"
+              >
+                <input
+                  type="checkbox"
+                  id="randomize-questions"
+                  checked
+                  class="w-5 h-5 accent-orange-500"
+                />
+                <span class="font-bold text-sm">Randomize Order</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-10 flex gap-4 mt-auto">
+          <button class="btn-pill flex-1" onclick="startNewTest()">
+            Start Training
+          </button>
+          <button class="btn-outline" onclick="showScreen('start')">
+            Back
+          </button>
+        </div>
+      </div>
+
+      <!-- QUIZ SCREEN -->
+      <div id="screen-quiz" class="screen hidden">
+        <div class="flex justify-between items-end mb-4">
+          <div>
+            <div id="quiz-group-tag" class="badge bg-group-I mb-1">Group I</div>
+            <div
+              class="text-[10px] font-black opacity-30 uppercase tracking-widest"
+            >
+              Question Mastery
+            </div>
+          </div>
+          <div class="text-right">
+            <div
+              id="quiz-remaining"
+              class="text-[10px] font-black opacity-30 uppercase"
+            >
+              0 To Go
+            </div>
+            <div
+              id="quiz-progress-text"
+              class="text-sm font-black text-orange-400"
+            >
+              0% Mastery
+            </div>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div id="quiz-progress-bar" class="progress-bar"></div>
+        </div>
+
+        <div class="flex-1 flex flex-col justify-center text-center">
+          <h3
+            id="quiz-question"
+            class="text-6xl font-black mb-12 leading-tight tracking-tight"
+          >
+            ---
+          </h3>
+          <div
+            id="quiz-options"
+            class="grid grid-cols-1 md:grid-cols-2 gap-4"
+          ></div>
+        </div>
+
+        <div class="pt-8">
+          <button
+            id="btn-quiz-next"
+            class="btn-pill w-full hidden"
+            onclick="nextQuestion()"
+          >
+            Continue Learning
+            <svg
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path stroke-width="3" d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- DASHBOARD SCREEN -->
+      <div id="screen-dashboard" class="screen hidden">
+        <div class="flex justify-between items-center mb-8">
+          <div>
+            <h2 class="text-3xl font-extrabold">Weak Verbs</h2>
+            <p class="text-sm opacity-50">Words requiring more practice.</p>
+          </div>
+          <button
+            class="btn-outline py-2 px-4 text-xs"
+            onclick="showScreen('start')"
+          >
+            Close
+          </button>
+        </div>
+
+        <div
+          id="dashboard-empty"
+          class="flex-1 flex flex-col justify-center items-center opacity-20 hidden"
+        >
+          <svg
+            width="80"
+            height="80"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-width="2"
+              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+            ></path>
+          </svg>
+          <p class="mt-6 font-bold text-xl">Perfect Performance!</p>
+        </div>
+
+        <div
+          id="dashboard-content"
+          class="flex-1 overflow-y-auto scroller space-y-3 pr-2 mb-8"
+        ></div>
+
+        <button
+          id="btn-weak-test"
+          class="btn-pill w-full hidden"
+          onclick="startWeakTest()"
+        >
+          Start Weak Verb Focus Test
+        </button>
+      </div>
+
+      <!-- FINISH SCREEN -->
+      <div
+        id="screen-finish"
+        class="screen justify-center items-center text-center hidden"
+      >
+        <div
+          class="w-32 h-32 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-10 shadow-inner"
+        >
+          <svg
+            width="64"
+            height="64"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path stroke-width="3" d="M5 13l4 4L19 7"></path>
+          </svg>
+        </div>
+        <h2 class="text-4xl font-black mb-6">Mastery Achieved!</h2>
+        <p class="opacity-60 mb-12 max-w-sm">
+          Every selected verb has been correctly identified.
+        </p>
+        <button class="btn-pill px-16" onclick="showScreen('start')">
+          Finish
+        </button>
+      </div>
+    </div>
+  </body>
+</html>

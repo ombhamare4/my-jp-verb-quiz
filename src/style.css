@@ -1,0 +1,202 @@
+:root {
+  --bg-main: #fff0e5;
+  --accent-orange: #ff9d6c;
+  --soft-peach: #ffdfd1;
+  --card-glass: rgba(255, 255, 255, 0.8);
+  --text-dark: #5c4a40;
+  --shadow-soft: 0 20px 50px rgba(255, 157, 108, 0.15);
+}
+
+body {
+  font-family: "Plus Jakarta Sans", "Noto Sans JP", sans-serif;
+  background: linear-gradient(135deg, #fff0e5 0%, #ffe4d1 100%);
+  color: var(--text-dark);
+  min-height: 100vh;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  z-index: -1;
+  filter: blur(60px);
+  opacity: 0.6;
+}
+.orb-1 {
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, #ffdec9 0%, rgba(255, 255, 255, 0) 70%);
+  top: -100px;
+  right: -50px;
+}
+.orb-2 {
+  width: 300px;
+  height: 300px;
+  background: radial-gradient(circle, #ffccb0 0%, rgba(255, 255, 255, 0) 70%);
+  bottom: -50px;
+  left: -50px;
+}
+
+.app-window {
+  background: var(--card-glass);
+  backdrop-filter: blur(25px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 40px;
+  box-shadow: var(--shadow-soft);
+  width: 100%;
+  max-width: 850px;
+  min-height: 680px;
+  padding: 40px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.btn-pill {
+  background: linear-gradient(145deg, #ff9d6c, #ff7e5f);
+  color: white;
+  padding: 16px 32px;
+  border-radius: 20px;
+  font-weight: 700;
+  transition: all 0.3s;
+  box-shadow: 0 10px 30px rgba(255, 126, 95, 0.3);
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.btn-pill:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 15px 35px rgba(255, 126, 95, 0.4);
+}
+.btn-pill:disabled {
+  background: #dcd0c9;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.btn-outline {
+  background: rgba(255, 255, 255, 0.4);
+  border: 2px solid var(--accent-orange);
+  color: var(--accent-orange);
+  padding: 14px 28px;
+  border-radius: 20px;
+  font-weight: 700;
+  transition: all 0.3s;
+}
+.btn-outline:hover {
+  background: var(--accent-orange);
+  color: white;
+}
+
+.choice-btn {
+  background: rgba(255, 255, 255, 0.6);
+  border: 2px solid transparent;
+  padding: 22px;
+  border-radius: 24px;
+  width: 100%;
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.choice-btn:hover:not(.disabled) {
+  background: white;
+  border-color: var(--soft-peach);
+  transform: scale(1.02);
+}
+.choice-btn.correct {
+  background: #dcfce7 !important;
+  border-color: #22c55e !important;
+  color: #166534;
+}
+.choice-btn.incorrect {
+  background: #fee2e2 !important;
+  border-color: #ef4444 !important;
+  color: #991b1b;
+}
+
+.progress-track {
+  height: 12px;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #ff9d6c, #ff7e5f);
+  width: 0%;
+  transition: width 0.8s ease;
+}
+
+.badge {
+  padding: 4px 12px;
+  border-radius: 10px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.bg-group-I {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+.bg-group-II {
+  background: #fef3c7;
+  color: #92400e;
+}
+.bg-group-III {
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+
+.script-option input:checked + div {
+  background: var(--accent-orange);
+  color: white;
+  border-color: var(--accent-orange);
+}
+
+.stat-card {
+  background: white;
+  padding: 20px;
+  border-radius: 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.hidden {
+  display: none !important;
+}
+.screen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  animation: fadeIn 0.4s ease-out;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.scroller::-webkit-scrollbar {
+  width: 6px;
+}
+.scroller::-webkit-scrollbar-thumb {
+  background: var(--accent-orange);
+  border-radius: 10px;
+}
