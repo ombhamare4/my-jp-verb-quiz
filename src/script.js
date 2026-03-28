@@ -3411,9 +3411,9 @@ let sessionStats = { totalMasteredOverall: 0 };
 // ══════════════════════════════════════
 function updateClock() {
   const now = new Date();
-  const h = String(now.getHours()).padStart(2, "0");
-  const m = String(now.getMinutes()).padStart(2, "0");
-  document.getElementById("clock").textContent = "🕐 " + h + ":" + m;
+  const h = String(now.getHours()).padStart(2, '0');
+  const m = String(now.getMinutes()).padStart(2, '0');
+  document.getElementById('clock').textContent = '🕐 ' + h + ':' + m;
 }
 setInterval(updateClock, 1000);
 updateClock();
@@ -3430,8 +3430,7 @@ const TIPS = [
   "Try the 'weak verb focus' test to drill your trouble spots!",
   "Randomizing questions prevents pattern memorization. Keep it on!",
 ];
-document.getElementById("tip-text").textContent =
-  TIPS[Math.floor(Math.random() * TIPS.length)];
+document.getElementById('tip-text').textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
 
 // ══════════════════════════════════════
 // INIT
@@ -3439,8 +3438,8 @@ document.getElementById("tip-text").textContent =
 window.onload = async () => {
   const savedState = await loadFromDB("currentSession");
   if (savedState && savedState.queue) {
-    document.getElementById("btn-resume").style.display = "";
-    document.getElementById("tb-resume").style.display = "";
+    document.getElementById("btn-resume").style.display = '';
+    document.getElementById("tb-resume").style.display = '';
   }
 
   const savedWeak = await loadFromDB("weakVerbIds");
@@ -3450,12 +3449,12 @@ window.onload = async () => {
   if (savedStats) sessionStats = savedStats;
 
   document.getElementById("count-n5").textContent =
-    rawData.filter((v) => v.level === "N5").length + " Verbs";
+    rawData.filter(v => v.level === "N5").length + " Verbs";
   document.getElementById("count-n4").textContent =
-    rawData.filter((v) => v.level === "N4").length + " Verbs";
+    rawData.filter(v => v.level === "N4").length + " Verbs";
 
   updateHomeDashboard();
-  setStatus("Ready — " + rawData.length + " verbs loaded");
+  setStatus('Ready — ' + rawData.length + ' verbs loaded');
 };
 
 // ══════════════════════════════════════
@@ -3463,43 +3462,39 @@ window.onload = async () => {
 // ══════════════════════════════════════
 function updateHomeDashboard() {
   const masteryPct = Math.floor(
-    (sessionStats.totalMasteredOverall / rawData.length) * 100,
+    (sessionStats.totalMasteredOverall / rawData.length) * 100
   );
   document.getElementById("home-stat-mastery").textContent = masteryPct + "%";
   document.getElementById("home-stat-weak").textContent = weakVerbIds.size;
   document.getElementById("home-stat-count").textContent =
     sessionStats.totalMasteredOverall + "/" + rawData.length;
-  document.getElementById("home-stat-progress-bar").style.width =
-    masteryPct + "%";
-  document.getElementById("status-mid").textContent =
-    sessionStats.totalMasteredOverall + " mastered";
+  document.getElementById("home-stat-progress-bar").style.width = masteryPct + "%";
+  document.getElementById("status-mid").textContent = sessionStats.totalMasteredOverall + " mastered";
 }
 
 function setStatus(msg) {
-  document.getElementById("status-left").textContent = msg;
+  document.getElementById('status-left').textContent = msg;
 }
 
 // ══════════════════════════════════════
 // SCREEN NAVIGATION
 // ══════════════════════════════════════
 function showScreen(id) {
-  document
-    .querySelectorAll(".screen")
-    .forEach((s) => s.classList.remove("active"));
-  document.getElementById("screen-" + id).classList.add("active");
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
   const labels = {
-    start: "Ready",
-    settings: "Configuring session...",
-    quiz: "Training in progress...",
-    dashboard: "Viewing verb list",
-    finish: "Session complete!",
+    start: 'Ready',
+    settings: 'Configuring session...',
+    quiz: 'Training in progress...',
+    dashboard: 'Viewing verb list',
+    finish: 'Session complete!',
   };
-  setStatus(labels[id] || "Ready");
+  setStatus(labels[id] || 'Ready');
   updateHomeDashboard();
 }
 
 function showSettings() {
-  showScreen("settings");
+  showScreen('settings');
 }
 
 // ══════════════════════════════════════
@@ -3514,12 +3509,10 @@ async function startNewTest() {
     return;
   }
 
-  const scriptMode = document.querySelector(
-    'input[name="script-mode"]:checked',
-  ).value;
+  const scriptMode = document.querySelector('input[name="script-mode"]:checked').value;
   const direction = document.getElementById("direction-mode").value;
   const randomize = document.getElementById("randomize-questions").checked;
-  const filtered = rawData.filter((d) => levels.includes(d.level));
+  const filtered = rawData.filter(d => levels.includes(d.level));
 
   appState = {
     queue: randomize ? shuffle([...filtered]) : [...filtered],
@@ -3532,7 +3525,7 @@ async function startNewTest() {
   };
 
   await saveToDB("currentSession", appState);
-  showScreen("quiz");
+  showScreen('quiz');
   nextQuestion();
 }
 
@@ -3541,29 +3534,24 @@ async function resumeTest() {
   if (saved && saved.queue) {
     appState = saved;
     appState.isAnswering = false;
-    showScreen("quiz");
+    showScreen('quiz');
     nextQuestion();
   }
 }
 
 async function startWeakTest() {
-  const weakList = rawData.filter((v) => weakVerbIds.has(v.id));
+  const weakList = rawData.filter(v => weakVerbIds.has(v.id));
   if (weakList.length === 0) return;
   appState = {
     queue: shuffle([...weakList]),
     totalInitial: weakList.length,
-    settings: {
-      levels: ["N4", "N5"],
-      scriptMode: "both",
-      direction: "jp-en",
-      randomize: true,
-    },
+    settings: { levels: ["N4","N5"], scriptMode: "both", direction: "jp-en", randomize: true },
     currentQuestion: null,
     masteredCount: 0,
     testType: "weak",
     isAnswering: false,
   };
-  showScreen("quiz");
+  showScreen('quiz');
   nextQuestion();
 }
 
@@ -3607,10 +3595,10 @@ function nextQuestion() {
   }
 
   // Group/level badges
-  const groupMap = { I: "g1", II: "g2", III: "g3" };
+  const groupMap = { I: 'g1', II: 'g2', III: 'g3' };
   const groupTag = document.getElementById("quiz-group-tag");
   groupTag.textContent = "Group " + verb.group;
-  groupTag.className = "badge95 " + (groupMap[verb.group] || "g1");
+  groupTag.className = "badge95 " + (groupMap[verb.group] || 'g1');
 
   const levelTag = document.getElementById("quiz-level-tag");
   levelTag.textContent = verb.level;
@@ -3627,15 +3615,12 @@ function nextQuestion() {
   choices.forEach((choice, i) => {
     const btn = document.createElement("button");
     btn.className = "choice95";
-    btn.innerHTML =
-      '<span class="choice-num">' + letters[i] + ".</span> " + choice;
+    btn.innerHTML = '<span class="choice-num">' + letters[i] + '.</span> ' + choice;
     btn.onclick = () => handleAnswer(choice, btn, correctValue);
     optionsEl.appendChild(btn);
   });
 
-  setStatus(
-    "Question " + (appState.masteredCount + 1) + " of " + appState.totalInitial,
-  );
+  setStatus("Question " + (appState.masteredCount + 1) + " of " + appState.totalInitial);
 }
 
 function getJapaneseText(item) {
@@ -3647,12 +3632,10 @@ function getJapaneseText(item) {
 }
 
 function generateDistractors(correctItem, isJpToEn) {
-  const pool = rawData.filter((d) => d.id !== correctItem.id);
+  const pool = rawData.filter(d => d.id !== correctItem.id);
   const shuffled = shuffle([...pool]);
   const results = [];
-  const correctText = isJpToEn
-    ? correctItem.meaning
-    : getJapaneseText(correctItem);
+  const correctText = isJpToEn ? correctItem.meaning : getJapaneseText(correctItem);
   for (let i = 0; i < shuffled.length && results.length < 3; i++) {
     const val = isJpToEn ? shuffled[i].meaning : getJapaneseText(shuffled[i]);
     if (!results.includes(val) && val !== correctText) results.push(val);
@@ -3668,7 +3651,7 @@ async function handleAnswer(choice, btn, correctValue) {
   const verb = appState.currentQuestion;
 
   // Highlight all buttons
-  document.querySelectorAll(".choice95").forEach((b) => {
+  document.querySelectorAll(".choice95").forEach(b => {
     b.classList.add("disabled");
     b.onclick = null;
     const btnText = b.textContent.substring(3).trim(); // strip "A. " prefix
@@ -3699,7 +3682,7 @@ async function handleAnswer(choice, btn, correctValue) {
     } else {
       sessionStats.totalMasteredOverall = Math.min(
         rawData.length,
-        sessionStats.totalMasteredOverall + 1,
+        sessionStats.totalMasteredOverall + 1
       );
       await saveToDB("overallStats", sessionStats);
     }
@@ -3736,33 +3719,27 @@ function updateProgress() {
   document.getElementById("quiz-progress-bar").style.width = percent + "%";
   const remaining = appState.queue.length + (appState.currentQuestion ? 1 : 0);
   document.getElementById("quiz-remaining").textContent = remaining;
-  document.getElementById("quiz-score-display").textContent =
-    mastered + " correct";
+  document.getElementById("quiz-score-display").textContent = mastered + " correct";
 }
 
 function finishSession() {
   document.getElementById("finish-score-text").textContent =
-    "Score: " +
-    appState.masteredCount +
-    " / " +
-    appState.totalInitial +
-    " (" +
-    Math.round((appState.masteredCount / appState.totalInitial) * 100) +
-    "%)";
+    "Score: " + appState.masteredCount + " / " + appState.totalInitial +
+    " (" + Math.round(appState.masteredCount / appState.totalInitial * 100) + "%)";
   appState.currentQuestion = null;
   appState.queue = [];
   saveToDB("currentSession", null);
   document.getElementById("btn-resume").style.display = "none";
   document.getElementById("tb-resume").style.display = "none";
-  showScreen("finish");
+  showScreen('finish');
 }
 
 async function exitToHome() {
-  showScreen("start");
+  showScreen('start');
   const savedState = await loadFromDB("currentSession");
   if (savedState && savedState.queue && savedState.queue.length > 0) {
-    document.getElementById("btn-resume").style.display = "";
-    document.getElementById("tb-resume").style.display = "";
+    document.getElementById("btn-resume").style.display = '';
+    document.getElementById("tb-resume").style.display = '';
   }
   updateHomeDashboard();
 }
@@ -3770,31 +3747,26 @@ async function exitToHome() {
 // ══════════════════════════════════════
 // DASHBOARD
 // ══════════════════════════════════════
-let currentTab = "weak";
+let currentTab = 'weak';
 
 async function showDashboard() {
   renderWeakVerbs();
-  switchTab("weak");
-  showScreen("dashboard");
+  switchTab('weak');
+  showScreen('dashboard');
 }
 
 function switchTab(tab) {
   currentTab = tab;
-  document.querySelectorAll(".tab").forEach((t, i) => {
-    t.classList.toggle(
-      "active",
-      (i === 0 && tab === "weak") || (i === 1 && tab === "all"),
-    );
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.classList.toggle('active', (i === 0 && tab === 'weak') || (i === 1 && tab === 'all'));
   });
-  document.getElementById("tab-weak").style.display =
-    tab === "weak" ? "flex" : "none";
-  document.getElementById("tab-all").style.display =
-    tab === "all" ? "flex" : "none";
-  if (tab === "all") renderAllVerbs();
+  document.getElementById('tab-weak').style.display = tab === 'weak' ? 'flex' : 'none';
+  document.getElementById('tab-all').style.display = tab === 'all' ? 'flex' : 'none';
+  if (tab === 'all') renderAllVerbs();
 }
 
 function renderWeakVerbs() {
-  const weak = rawData.filter((v) => weakVerbIds.has(v.id));
+  const weak = rawData.filter(v => weakVerbIds.has(v.id));
   const list = document.getElementById("dashboard-content");
   const empty = document.getElementById("dashboard-empty");
   const weakBtn = document.getElementById("btn-weak-test");
@@ -3809,83 +3781,51 @@ function renderWeakVerbs() {
   weakBtn.classList.remove("hidden");
 
   list.innerHTML = "";
-  const groupMap = { I: "g1", II: "g2", III: "g3" };
-  weak.forEach((v) => {
+  const groupMap = { I: 'g1', II: 'g2', III: 'g3' };
+  weak.forEach(v => {
     const item = document.createElement("div");
     item.className = "listbox-item";
     item.innerHTML =
-      "<span style=\"font-family:'Noto Sans JP',monospace; min-width:90px;\">" +
-      v.kana +
-      "</span>" +
-      '<span style="flex:1; color:#404040; font-size:13px;">' +
-      v.meaning +
-      "</span>" +
-      '<span class="badge95 ' +
-      (groupMap[v.group] || "g1") +
-      '" style="font-size:11px;">G' +
-      v.group +
-      "</span>" +
-      '<span class="badge95 ' +
-      v.level.toLowerCase() +
-      '">' +
-      v.level +
-      "</span>";
+      '<span style="font-family:\'Noto Sans JP\',monospace; min-width:90px;">' + v.kana + '</span>' +
+      '<span style="flex:1; color:#404040; font-size:13px;">' + v.meaning + '</span>' +
+      '<span class="badge95 ' + (groupMap[v.group] || 'g1') + '" style="font-size:11px;">G' + v.group + '</span>' +
+      '<span class="badge95 ' + v.level.toLowerCase() + '">' + v.level + '</span>';
     list.appendChild(item);
   });
 }
 
 function renderAllVerbs() {
-  const search = (
-    document.getElementById("search-verbs").value || ""
-  ).toLowerCase();
-  const filterLevel = document.getElementById("filter-level").value;
-  const list = document.getElementById("all-verbs-list");
-  list.innerHTML = "";
+  const search = (document.getElementById('search-verbs').value || '').toLowerCase();
+  const filterLevel = document.getElementById('filter-level').value;
+  const list = document.getElementById('all-verbs-list');
+  list.innerHTML = '';
 
-  const filtered = rawData.filter((v) => {
-    const matchLevel = filterLevel === "all" || v.level === filterLevel;
-    const matchSearch =
-      !search ||
+  const filtered = rawData.filter(v => {
+    const matchLevel = filterLevel === 'all' || v.level === filterLevel;
+    const matchSearch = !search ||
       v.kana.includes(search) ||
       v.kanji.toLowerCase().includes(search) ||
       v.meaning.toLowerCase().includes(search);
     return matchLevel && matchSearch;
   });
 
-  const groupMap = { I: "g1", II: "g2", III: "g3" };
-  filtered.forEach((v) => {
+  const groupMap = { I: 'g1', II: 'g2', III: 'g3' };
+  filtered.forEach(v => {
     const isWeak = weakVerbIds.has(v.id);
     const item = document.createElement("div");
     item.className = "listbox-item";
     item.innerHTML =
-      "<span style=\"font-family:'Noto Sans JP',monospace; min-width:80px; font-size:13px;\">" +
-      v.kana +
-      "</span>" +
-      '<span style="min-width:60px; font-size:12px; color:#404040; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' +
-      v.kanji +
-      "</span>" +
-      '<span style="flex:1; font-size:13px; color:#404040; padding:0 4px;">' +
-      v.meaning +
-      "</span>" +
-      '<span class="badge95 ' +
-      (groupMap[v.group] || "g1") +
-      '" style="font-size:11px;">G' +
-      v.group +
-      "</span>" +
-      '<span class="badge95 ' +
-      v.level.toLowerCase() +
-      '">' +
-      v.level +
-      "</span>" +
-      (isWeak
-        ? '<span class="badge95 wrong" style="font-size:11px;">⚠</span>'
-        : "");
+      '<span style="font-family:\'Noto Sans JP\',monospace; min-width:80px; font-size:13px;">' + v.kana + '</span>' +
+      '<span style="min-width:60px; font-size:12px; color:#404040; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + v.kanji + '</span>' +
+      '<span style="flex:1; font-size:13px; color:#404040; padding:0 4px;">' + v.meaning + '</span>' +
+      '<span class="badge95 ' + (groupMap[v.group] || 'g1') + '" style="font-size:11px;">G' + v.group + '</span>' +
+      '<span class="badge95 ' + v.level.toLowerCase() + '">' + v.level + '</span>' +
+      (isWeak ? '<span class="badge95 wrong" style="font-size:11px;">⚠</span>' : '');
     list.appendChild(item);
   });
 
   if (filtered.length === 0) {
-    list.innerHTML =
-      '<div style="padding:10px; color:#808080; font-size:16px;">No verbs found.</div>';
+    list.innerHTML = '<div style="padding:10px; color:#808080; font-size:16px;">No verbs found.</div>';
   }
 }
 
@@ -3905,8 +3845,8 @@ function shuffle(arr) {
 // ABOUT DIALOG
 // ══════════════════════════════════════
 function showAbout() {
-  document.getElementById("about-dialog").classList.remove("hidden");
+  document.getElementById('about-dialog').classList.remove('hidden');
 }
 function closeAbout() {
-  document.getElementById("about-dialog").classList.add("hidden");
+  document.getElementById('about-dialog').classList.add('hidden');
 }
