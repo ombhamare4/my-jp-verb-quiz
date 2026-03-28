@@ -1,6 +1,7 @@
-// FULL VERB DATA (419 Items)
+// ══════════════════════════════════════
+// FULL VERB DATA (419 Items) — Original Data
+// ══════════════════════════════════════
 const rawData = [
-  // N5 (1-157)
   {
     id: 1,
     level: "N5",
@@ -317,7 +318,7 @@ const rawData = [
     id: 40,
     level: "N5",
     kanji: "疲れます",
-    kana: "つかれま",
+    kana: "つかれます",
     meaning: "get tired",
     group: "II",
   },
@@ -1257,8 +1258,6 @@ const rawData = [
     meaning: "grow old",
     group: "I",
   },
-
-  // N4 (158-419)
   {
     id: 158,
     level: "N4",
@@ -3357,7 +3356,9 @@ const rawData = [
   },
 ];
 
-// INDEXED DB ENGINE
+// ══════════════════════════════════════
+// INDEXED DB ENGINE (original logic)
+// ══════════════════════════════════════
 const DB_NAME = "JapaneseQuizDB_MasterV1";
 const STORE_NAME = "quizState";
 
@@ -3390,22 +3391,57 @@ async function loadFromDB(key) {
   });
 }
 
+// ══════════════════════════════════════
 // APP STATE
-let state = {
+// ══════════════════════════════════════
+let appState = {
   queue: [],
   totalInitial: 0,
   settings: {},
   currentQuestion: null,
   masteredCount: 0,
   testType: "general",
+  isAnswering: false,
 };
 let weakVerbIds = new Set();
 let sessionStats = { totalMasteredOverall: 0 };
 
+// ══════════════════════════════════════
+// CLOCK
+// ══════════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2, "0");
+  const m = String(now.getMinutes()).padStart(2, "0");
+  document.getElementById("clock").textContent = "🕐 " + h + ":" + m;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ══════════════════════════════════════
+// TIPS
+// ══════════════════════════════════════
+const TIPS = [
+  "Group I verbs (u-verbs) conjugate differently from Group II (ru-verbs). Practice both!",
+  "する (suru) and くる (kuru) are irregular Group III verbs. Memorize them first!",
+  "The て-form is essential for linking actions and forming progressive tenses.",
+  "Transitive and intransitive verb pairs are very important in Japanese!",
+  "N5 verbs form the foundation. Master them before moving to N4.",
+  "Try the 'weak verb focus' test to drill your trouble spots!",
+  "Randomizing questions prevents pattern memorization. Keep it on!",
+];
+document.getElementById("tip-text").textContent =
+  TIPS[Math.floor(Math.random() * TIPS.length)];
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
 window.onload = async () => {
   const savedState = await loadFromDB("currentSession");
-  if (savedState)
-    document.getElementById("btn-resume").classList.remove("hidden");
+  if (savedState && savedState.queue) {
+    document.getElementById("btn-resume").style.display = "";
+    document.getElementById("tb-resume").style.display = "";
+  }
 
   const savedWeak = await loadFromDB("weakVerbIds");
   if (savedWeak) weakVerbIds = new Set(savedWeak);
@@ -3413,66 +3449,62 @@ window.onload = async () => {
   const savedStats = await loadFromDB("overallStats");
   if (savedStats) sessionStats = savedStats;
 
+  document.getElementById("count-n5").textContent =
+    rawData.filter((v) => v.level === "N5").length + " Verbs";
+  document.getElementById("count-n4").textContent =
+    rawData.filter((v) => v.level === "N4").length + " Verbs";
+
   updateHomeDashboard();
-  document.getElementById("count-n5").innerText =
-    `${rawData.filter((v) => v.level === "N5").length} Verbs`;
-  document.getElementById("count-n4").innerText =
-    `${rawData.filter((v) => v.level === "N4").length} Verbs`;
+  setStatus("Ready — " + rawData.length + " verbs loaded");
 };
 
+// ══════════════════════════════════════
+// HOME DASHBOARD
+// ══════════════════════════════════════
 function updateHomeDashboard() {
   const masteryPct = Math.floor(
     (sessionStats.totalMasteredOverall / rawData.length) * 100,
   );
-  document.getElementById("home-stat-mastery").innerText = masteryPct + "%";
-  document.getElementById("home-stat-weak").innerText = weakVerbIds.size;
-  document.getElementById("home-stat-count").innerText =
-    `${sessionStats.totalMasteredOverall}/${rawData.length}`;
+  document.getElementById("home-stat-mastery").textContent = masteryPct + "%";
+  document.getElementById("home-stat-weak").textContent = weakVerbIds.size;
+  document.getElementById("home-stat-count").textContent =
+    sessionStats.totalMasteredOverall + "/" + rawData.length;
   document.getElementById("home-stat-progress-bar").style.width =
     masteryPct + "%";
+  document.getElementById("status-mid").textContent =
+    sessionStats.totalMasteredOverall + " mastered";
 }
 
-function showScreen(screenId) {
-  const screens = ["start", "settings", "quiz", "finish", "dashboard"];
-  screens.forEach((s) =>
-    document.getElementById(`screen-${s}`).classList.add("hidden"),
-  );
-  document.getElementById(`screen-${screenId}`).classList.remove("hidden");
+function setStatus(msg) {
+  document.getElementById("status-left").textContent = msg;
+}
 
-  const nav = document.getElementById("nav-bar");
-  if (["quiz", "settings", "dashboard"].includes(screenId))
-    nav.classList.remove("hidden");
-  else nav.classList.add("hidden");
+// ══════════════════════════════════════
+// SCREEN NAVIGATION
+// ══════════════════════════════════════
+function showScreen(id) {
+  document
+    .querySelectorAll(".screen")
+    .forEach((s) => s.classList.remove("active"));
+  document.getElementById("screen-" + id).classList.add("active");
+  const labels = {
+    start: "Ready",
+    settings: "Configuring session...",
+    quiz: "Training in progress...",
+    dashboard: "Viewing verb list",
+    finish: "Session complete!",
+  };
+  setStatus(labels[id] || "Ready");
+  updateHomeDashboard();
 }
 
 function showSettings() {
   showScreen("settings");
 }
 
-async function showDashboard() {
-  const list = document.getElementById("dashboard-content");
-  const empty = document.getElementById("dashboard-empty");
-  const testBtn = document.getElementById("btn-weak-test");
-  list.innerHTML = "";
-  const weakList = rawData.filter((v) => weakVerbIds.has(v.id));
-
-  if (weakList.length === 0) {
-    empty.classList.remove("hidden");
-    testBtn.classList.add("hidden");
-  } else {
-    empty.classList.add("hidden");
-    testBtn.classList.remove("hidden");
-    weakList.forEach((v) => {
-      const item = document.createElement("div");
-      item.className =
-        "flex justify-between items-center p-4 bg-white rounded-2xl shadow-sm border border-orange-100";
-      item.innerHTML = `<div><div class="font-extrabold text-lg">${v.kanji !== "-" ? v.kanji : v.kana}</div><div class="text-xs opacity-50 font-bold">${v.kana} • ${v.meaning}</div></div><div class="badge bg-group-${v.group}">G${v.group}</div>`;
-      list.appendChild(item);
-    });
-  }
-  showScreen("dashboard");
-}
-
+// ══════════════════════════════════════
+// QUIZ: START NEW TEST
+// ══════════════════════════════════════
 async function startNewTest() {
   const levels = [];
   if (document.getElementById("level-n5").checked) levels.push("N5");
@@ -3489,24 +3521,35 @@ async function startNewTest() {
   const randomize = document.getElementById("randomize-questions").checked;
   const filtered = rawData.filter((d) => levels.includes(d.level));
 
-  state = {
+  appState = {
     queue: randomize ? shuffle([...filtered]) : [...filtered],
     totalInitial: filtered.length,
     settings: { levels, scriptMode, direction, randomize },
     currentQuestion: null,
     masteredCount: 0,
     testType: "general",
+    isAnswering: false,
   };
 
-  document.getElementById("test-type-indicator").innerText = "General Session";
-  await saveToDB("currentSession", state);
+  await saveToDB("currentSession", appState);
   showScreen("quiz");
   nextQuestion();
 }
 
+async function resumeTest() {
+  const saved = await loadFromDB("currentSession");
+  if (saved && saved.queue) {
+    appState = saved;
+    appState.isAnswering = false;
+    showScreen("quiz");
+    nextQuestion();
+  }
+}
+
 async function startWeakTest() {
   const weakList = rawData.filter((v) => weakVerbIds.has(v.id));
-  state = {
+  if (weakList.length === 0) return;
+  appState = {
     queue: shuffle([...weakList]),
     totalInitial: weakList.length,
     settings: {
@@ -3518,107 +3561,140 @@ async function startWeakTest() {
     currentQuestion: null,
     masteredCount: 0,
     testType: "weak",
+    isAnswering: false,
   };
-  document.getElementById("test-type-indicator").innerText = "Weak Verb Focus";
   showScreen("quiz");
   nextQuestion();
 }
 
-async function resumeTest() {
-  const saved = await loadFromDB("currentSession");
-  if (saved) {
-    state = saved;
-    document.getElementById("test-type-indicator").innerText =
-      state.testType === "weak" ? "Focus Session" : "Active Progress";
-    showScreen("quiz");
-    nextQuestion();
-  }
-}
-
-function shuffle(arr) {
-  return arr.sort(() => Math.random() - 0.5);
-}
-
+// ══════════════════════════════════════
+// QUIZ: RENDER QUESTION
+// ══════════════════════════════════════
 function nextQuestion() {
-  if (state.queue.length === 0 && !state.currentQuestion) {
-    showScreen("finish");
-    saveToDB("currentSession", null);
+  if (appState.queue.length === 0 && !appState.currentQuestion) {
+    finishSession();
     return;
   }
+
   document.getElementById("btn-quiz-next").classList.add("hidden");
-  state.isAnswering = false;
-  state.currentQuestion = state.queue.shift();
+  document.getElementById("feedback-bar").style.display = "none";
+  appState.isAnswering = false;
+  appState.currentQuestion = appState.queue.shift();
   updateProgress();
 
+  const verb = appState.currentQuestion;
+  const isJpToEn = appState.settings.direction === "jp-en";
+
+  // Question text
   const questionEl = document.getElementById("quiz-question");
-  const optionsEl = document.getElementById("quiz-options");
+  const subLabelEl = document.getElementById("quiz-sub-label");
+  const dirLabel = document.getElementById("quiz-direction-label");
+
+  dirLabel.textContent = isJpToEn ? "Japanese → English" : "English → Japanese";
+
+  if (isJpToEn) {
+    const jp = getJapaneseText(verb);
+    questionEl.textContent = jp;
+    // Show sub-reading if "both" mode
+    if (appState.settings.scriptMode === "both") {
+      subLabelEl.textContent = verb.kana;
+    } else {
+      subLabelEl.textContent = "";
+    }
+  } else {
+    questionEl.textContent = verb.meaning;
+    subLabelEl.textContent = "";
+  }
+
+  // Group/level badges
+  const groupMap = { I: "g1", II: "g2", III: "g3" };
   const groupTag = document.getElementById("quiz-group-tag");
-  optionsEl.innerHTML = "";
+  groupTag.textContent = "Group " + verb.group;
+  groupTag.className = "badge95 " + (groupMap[verb.group] || "g1");
 
-  groupTag.innerText = `Group ${state.currentQuestion.group}`;
-  groupTag.className = `badge bg-group-${state.currentQuestion.group} mb-1`;
+  const levelTag = document.getElementById("quiz-level-tag");
+  levelTag.textContent = verb.level;
+  levelTag.className = "badge95 " + verb.level.toLowerCase();
 
-  const isJpToEn = state.settings.direction === "jp-en";
-  questionEl.innerText = isJpToEn
-    ? getJapaneseText(state.currentQuestion)
-    : state.currentQuestion.meaning;
-
-  const correctValue = isJpToEn
-    ? state.currentQuestion.meaning
-    : getJapaneseText(state.currentQuestion);
-  const distractors = generateDistractors(state.currentQuestion, isJpToEn);
+  // Build answer choices
+  const correctValue = isJpToEn ? verb.meaning : getJapaneseText(verb);
+  const distractors = generateDistractors(verb, isJpToEn);
   const choices = shuffle([correctValue, ...distractors]);
 
-  choices.forEach((choice) => {
+  const optionsEl = document.getElementById("quiz-options");
+  optionsEl.innerHTML = "";
+  const letters = ["A", "B", "C", "D"];
+  choices.forEach((choice, i) => {
     const btn = document.createElement("button");
-    btn.className = "choice-btn";
-    btn.innerText = choice;
-    btn.onclick = () => handleAnswer(choice, btn);
+    btn.className = "choice95";
+    btn.innerHTML =
+      '<span class="choice-num">' + letters[i] + ".</span> " + choice;
+    btn.onclick = () => handleAnswer(choice, btn, correctValue);
     optionsEl.appendChild(btn);
   });
+
+  setStatus(
+    "Question " + (appState.masteredCount + 1) + " of " + appState.totalInitial,
+  );
 }
 
 function getJapaneseText(item) {
-  const mode = state.settings.scriptMode;
-  if (mode === "hiragana" || item.kanji === "-") return item.kana;
+  const mode = appState.settings.scriptMode;
+  if (mode === "hiragana") return item.kana;
   if (mode === "kanji") return item.kanji;
-  return `${item.kanji} (${item.kana})`;
+  // "both" — show kanji as primary question, kana as sub-label
+  return item.kanji;
 }
 
 function generateDistractors(correctItem, isJpToEn) {
   const pool = rawData.filter((d) => d.id !== correctItem.id);
   const shuffled = shuffle([...pool]);
   const results = [];
+  const correctText = isJpToEn
+    ? correctItem.meaning
+    : getJapaneseText(correctItem);
   for (let i = 0; i < shuffled.length && results.length < 3; i++) {
     const val = isJpToEn ? shuffled[i].meaning : getJapaneseText(shuffled[i]);
-    const correctText = isJpToEn
-      ? correctItem.meaning
-      : getJapaneseText(correctItem);
     if (!results.includes(val) && val !== correctText) results.push(val);
   }
   return results;
 }
 
-async function handleAnswer(choice, btn) {
-  if (state.isAnswering) return;
-  state.isAnswering = true;
+async function handleAnswer(choice, btn, correctValue) {
+  if (appState.isAnswering) return;
+  appState.isAnswering = true;
 
-  const isJpToEn = state.settings.direction === "jp-en";
-  const correctValue = isJpToEn
-    ? state.currentQuestion.meaning
-    : getJapaneseText(state.currentQuestion);
   const isCorrect = choice === correctValue;
+  const verb = appState.currentQuestion;
 
-  document.querySelectorAll(".choice-btn").forEach((b) => {
+  // Highlight all buttons
+  document.querySelectorAll(".choice95").forEach((b) => {
     b.classList.add("disabled");
-    if (b.innerText === correctValue) b.classList.add("correct");
+    b.onclick = null;
+    const btnText = b.textContent.substring(3).trim(); // strip "A. " prefix
+    if (b.innerHTML.includes(correctValue)) b.classList.add("correct");
     else if (b === btn && !isCorrect) b.classList.add("incorrect");
   });
 
+  // Feedback bar
+  const fb = document.getElementById("feedback-bar");
+  const ft = document.getElementById("feedback-text");
+  fb.style.display = "";
   if (isCorrect) {
-    state.masteredCount++;
-    if (state.testType === "weak") {
-      weakVerbIds.delete(state.currentQuestion.id);
+    fb.style.background = "#c0ffc0";
+    fb.style.boxShadow = "var(--border-sunken)";
+    ft.textContent = "✅ Correct! Well done.";
+  } else {
+    fb.style.background = "#ffc0c0";
+    fb.style.boxShadow = "var(--border-sunken)";
+    ft.textContent = "❌ Incorrect. Answer: " + correctValue;
+  }
+
+  // Update stats
+  if (isCorrect) {
+    appState.masteredCount++;
+    if (appState.testType === "weak") {
+      weakVerbIds.delete(verb.id);
       await saveToDB("weakVerbIds", Array.from(weakVerbIds));
     } else {
       sessionStats.totalMasteredOverall = Math.min(
@@ -3627,37 +3703,210 @@ async function handleAnswer(choice, btn) {
       );
       await saveToDB("overallStats", sessionStats);
     }
-    state.currentQuestion = null;
+    appState.currentQuestion = null;
+    // Auto-advance on correct
     setTimeout(() => {
-      if (state.masteredCount === state.totalInitial) showScreen("finish");
-      else nextQuestion();
-    }, 700);
+      if (appState.masteredCount === appState.totalInitial) {
+        finishSession();
+      } else {
+        nextQuestion();
+      }
+    }, 900);
   } else {
-    weakVerbIds.add(state.currentQuestion.id);
+    // Wrong — push back to queue
+    weakVerbIds.add(verb.id);
     await saveToDB("weakVerbIds", Array.from(weakVerbIds));
-    state.queue.push(state.currentQuestion);
-    state.currentQuestion = null;
+    appState.queue.push(verb);
+    appState.currentQuestion = null;
     document.getElementById("btn-quiz-next").classList.remove("hidden");
   }
-  if (state.testType !== "weak") await saveToDB("currentSession", state);
+
+  if (appState.testType !== "weak") {
+    await saveToDB("currentSession", appState);
+  }
   updateHomeDashboard();
+  updateProgress();
 }
 
 function updateProgress() {
-  const total = state.totalInitial;
-  const mastered = state.masteredCount;
+  const total = appState.totalInitial;
+  const mastered = appState.masteredCount;
   const percent = total > 0 ? Math.floor((mastered / total) * 100) : 0;
-  document.getElementById("quiz-progress-text").innerText =
-    `${percent}% Mastery`;
-  document.getElementById("quiz-progress-bar").style.width = `${percent}%`;
-  document.getElementById("quiz-remaining").innerText =
-    `${state.queue.length + (state.currentQuestion ? 1 : 0)} To Go`;
+  document.getElementById("quiz-progress-text").textContent = percent + "%";
+  document.getElementById("quiz-progress-bar").style.width = percent + "%";
+  const remaining = appState.queue.length + (appState.currentQuestion ? 1 : 0);
+  document.getElementById("quiz-remaining").textContent = remaining;
+  document.getElementById("quiz-score-display").textContent =
+    mastered + " correct";
+}
+
+function finishSession() {
+  document.getElementById("finish-score-text").textContent =
+    "Score: " +
+    appState.masteredCount +
+    " / " +
+    appState.totalInitial +
+    " (" +
+    Math.round((appState.masteredCount / appState.totalInitial) * 100) +
+    "%)";
+  appState.currentQuestion = null;
+  appState.queue = [];
+  saveToDB("currentSession", null);
+  document.getElementById("btn-resume").style.display = "none";
+  document.getElementById("tb-resume").style.display = "none";
+  showScreen("finish");
 }
 
 async function exitToHome() {
   showScreen("start");
   const savedState = await loadFromDB("currentSession");
-  if (savedState)
-    document.getElementById("btn-resume").classList.remove("hidden");
+  if (savedState && savedState.queue && savedState.queue.length > 0) {
+    document.getElementById("btn-resume").style.display = "";
+    document.getElementById("tb-resume").style.display = "";
+  }
   updateHomeDashboard();
+}
+
+// ══════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════
+let currentTab = "weak";
+
+async function showDashboard() {
+  renderWeakVerbs();
+  switchTab("weak");
+  showScreen("dashboard");
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll(".tab").forEach((t, i) => {
+    t.classList.toggle(
+      "active",
+      (i === 0 && tab === "weak") || (i === 1 && tab === "all"),
+    );
+  });
+  document.getElementById("tab-weak").style.display =
+    tab === "weak" ? "flex" : "none";
+  document.getElementById("tab-all").style.display =
+    tab === "all" ? "flex" : "none";
+  if (tab === "all") renderAllVerbs();
+}
+
+function renderWeakVerbs() {
+  const weak = rawData.filter((v) => weakVerbIds.has(v.id));
+  const list = document.getElementById("dashboard-content");
+  const empty = document.getElementById("dashboard-empty");
+  const weakBtn = document.getElementById("btn-weak-test");
+
+  if (weak.length === 0) {
+    empty.classList.remove("hidden");
+    list.innerHTML = "";
+    weakBtn.classList.add("hidden");
+    return;
+  }
+  empty.classList.add("hidden");
+  weakBtn.classList.remove("hidden");
+
+  list.innerHTML = "";
+  const groupMap = { I: "g1", II: "g2", III: "g3" };
+  weak.forEach((v) => {
+    const item = document.createElement("div");
+    item.className = "listbox-item";
+    item.innerHTML =
+      "<span style=\"font-family:'Noto Sans JP',monospace; min-width:90px;\">" +
+      v.kana +
+      "</span>" +
+      '<span style="flex:1; color:#404040; font-size:13px;">' +
+      v.meaning +
+      "</span>" +
+      '<span class="badge95 ' +
+      (groupMap[v.group] || "g1") +
+      '" style="font-size:11px;">G' +
+      v.group +
+      "</span>" +
+      '<span class="badge95 ' +
+      v.level.toLowerCase() +
+      '">' +
+      v.level +
+      "</span>";
+    list.appendChild(item);
+  });
+}
+
+function renderAllVerbs() {
+  const search = (
+    document.getElementById("search-verbs").value || ""
+  ).toLowerCase();
+  const filterLevel = document.getElementById("filter-level").value;
+  const list = document.getElementById("all-verbs-list");
+  list.innerHTML = "";
+
+  const filtered = rawData.filter((v) => {
+    const matchLevel = filterLevel === "all" || v.level === filterLevel;
+    const matchSearch =
+      !search ||
+      v.kana.includes(search) ||
+      v.kanji.toLowerCase().includes(search) ||
+      v.meaning.toLowerCase().includes(search);
+    return matchLevel && matchSearch;
+  });
+
+  const groupMap = { I: "g1", II: "g2", III: "g3" };
+  filtered.forEach((v) => {
+    const isWeak = weakVerbIds.has(v.id);
+    const item = document.createElement("div");
+    item.className = "listbox-item";
+    item.innerHTML =
+      "<span style=\"font-family:'Noto Sans JP',monospace; min-width:80px; font-size:13px;\">" +
+      v.kana +
+      "</span>" +
+      '<span style="min-width:60px; font-size:12px; color:#404040; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' +
+      v.kanji +
+      "</span>" +
+      '<span style="flex:1; font-size:13px; color:#404040; padding:0 4px;">' +
+      v.meaning +
+      "</span>" +
+      '<span class="badge95 ' +
+      (groupMap[v.group] || "g1") +
+      '" style="font-size:11px;">G' +
+      v.group +
+      "</span>" +
+      '<span class="badge95 ' +
+      v.level.toLowerCase() +
+      '">' +
+      v.level +
+      "</span>" +
+      (isWeak
+        ? '<span class="badge95 wrong" style="font-size:11px;">⚠</span>'
+        : "");
+    list.appendChild(item);
+  });
+
+  if (filtered.length === 0) {
+    list.innerHTML =
+      '<div style="padding:10px; color:#808080; font-size:16px;">No verbs found.</div>';
+  }
+}
+
+// ══════════════════════════════════════
+// UTILITIES
+// ══════════════════════════════════════
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ══════════════════════════════════════
+// ABOUT DIALOG
+// ══════════════════════════════════════
+function showAbout() {
+  document.getElementById("about-dialog").classList.remove("hidden");
+}
+function closeAbout() {
+  document.getElementById("about-dialog").classList.add("hidden");
 }
