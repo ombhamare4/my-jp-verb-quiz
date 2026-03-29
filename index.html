@@ -57,17 +57,32 @@
       position: relative;
     }
 
-    /* ── AMBIENT BACKGROUND ── */
+    /* ── AMBIENT BACKGROUND WITH ANIMATION ── */
     body::before {
       content: '';
       position: fixed;
-      inset: 0;
+      inset: -50%;
       z-index: 0;
       background:
         radial-gradient(ellipse 60% 50% at 80% 10%, rgba(34, 197, 94, 0.08) 0%, transparent 60%),
         radial-gradient(ellipse 40% 60% at 10% 80%, rgba(74, 222, 128, 0.06) 0%, transparent 60%),
         radial-gradient(ellipse 30% 30% at 50% 50%, rgba(15, 35, 24, 0.9) 0%, transparent 100%);
       pointer-events: none;
+      animation: ambientDrift 25s ease-in-out infinite alternate;
+    }
+
+    @keyframes ambientDrift {
+      0% {
+        transform: translate(0%, 0%) rotate(0deg);
+      }
+
+      50% {
+        transform: translate(-5%, 5%) rotate(2deg);
+      }
+
+      100% {
+        transform: translate(5%, -5%) rotate(-2deg);
+      }
     }
 
     /* Grain texture */
@@ -107,6 +122,7 @@
       padding: 0 28px;
       background: rgba(10, 26, 15, 0.8);
       backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border-bottom: 1px solid var(--border);
       z-index: 100;
     }
@@ -119,6 +135,11 @@
       font-weight: 800;
       font-size: 18px;
       letter-spacing: -0.5px;
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .logo:hover {
+      transform: scale(1.05);
     }
 
     .logo-icon {
@@ -130,6 +151,17 @@
       align-items: center;
       justify-content: center;
       font-size: 18px;
+      animation: pulseGlowIcon 3s infinite alternate;
+    }
+
+    @keyframes pulseGlowIcon {
+      0% {
+        box-shadow: 0 0 10px rgba(34, 197, 94, 0.2);
+      }
+
+      100% {
+        box-shadow: 0 0 20px rgba(34, 197, 94, 0.6);
+      }
     }
 
     .logo-sub {
@@ -155,7 +187,9 @@
       font-weight: 500;
       padding: 6px 14px;
       border-radius: 8px;
-      transition: all 0.2s;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
     }
 
     .topbar-nav button:hover {
@@ -190,6 +224,27 @@
       padding: 4px 14px;
       font-size: 13px;
       color: var(--accent3);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .streak-badge.pop {
+      animation: popBadge 0.4s ease-out;
+    }
+
+    @keyframes popBadge {
+      0% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.2);
+        color: #fff;
+        border-color: var(--accent);
+      }
+
+      100% {
+        transform: scale(1);
+      }
     }
 
     @media (max-width: 768px) {
@@ -206,6 +261,7 @@
     .sidebar {
       background: rgba(10, 26, 15, 0.6);
       backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border-right: 1px solid var(--border);
       padding: 24px 16px;
       display: flex;
@@ -217,7 +273,6 @@
     @media (max-width: 768px) {
       .sidebar {
         display: none;
-        /* replaced by bottom nav */
       }
     }
 
@@ -238,17 +293,20 @@
       padding: 11px 14px;
       border-radius: 12px;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
       color: var(--text3);
       font-size: 14px;
       font-weight: 500;
       border: 1px solid transparent;
+      position: relative;
+      overflow: hidden;
     }
 
     .nav-item:hover {
       background: var(--glass3);
       color: var(--text);
       border-color: var(--border);
+      transform: translateX(4px);
     }
 
     .nav-item.active {
@@ -261,6 +319,11 @@
       font-size: 18px;
       width: 22px;
       text-align: center;
+      transition: transform 0.3s;
+    }
+
+    .nav-item:hover .ni {
+      transform: scale(1.1);
     }
 
     .sidebar-stats {
@@ -269,6 +332,11 @@
       background: var(--glass2);
       border: 1px solid var(--border);
       border-radius: var(--card-r2);
+      transition: border-color 0.3s;
+    }
+
+    .sidebar-stats:hover {
+      border-color: var(--border2);
     }
 
     .sidebar-stats-title {
@@ -310,7 +378,7 @@
       height: 100%;
       background: linear-gradient(90deg, var(--accent2), var(--warm));
       border-radius: 4px;
-      transition: width 0.6s ease;
+      transition: width 1s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* ── MAIN CONTENT ── */
@@ -327,50 +395,112 @@
       }
     }
 
-    /* ── SCREENS ── */
+    /* ── ANIMATIONS ── */
     .screen {
       display: none;
       flex-direction: column;
       flex: 1;
-      animation: fadeUp 0.3s ease;
     }
 
     .screen.active {
       display: flex;
+      animation: fadeUpScale 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    @keyframes fadeUp {
+    @keyframes fadeUpScale {
       from {
         opacity: 0;
-        transform: translateY(12px);
+        transform: translateY(16px) scale(0.98);
+        filter: blur(4px);
       }
 
       to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
+        filter: blur(0);
       }
+    }
+
+    /* Ripple Effect */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      animation: rippleAnim 0.6s linear;
+      background-color: rgba(255, 255, 255, 0.25);
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Feedback Shake & Pulse */
+    @keyframes shakeBtn {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      20%,
+      60% {
+        transform: translateX(-6px);
+      }
+
+      40%,
+      80% {
+        transform: translateX(6px);
+      }
+    }
+
+    @keyframes pulseCorrectBtn {
+      0% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.02);
+        box-shadow: 0 0 25px rgba(74, 222, 128, 0.5);
+        border-color: var(--accent);
+      }
+
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .anim-shake {
+      animation: shakeBtn 0.4s ease-in-out forwards !important;
+    }
+
+    .anim-pulse {
+      animation: pulseCorrectBtn 0.5s ease-out forwards !important;
+    }
+
+    /* Confetti Particles */
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 9999;
+      will-change: transform, opacity;
     }
 
     /* ── CARDS ── */
     .card {
       background: var(--glass);
       backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--border);
       border-radius: var(--card-r);
       padding: 24px;
       box-shadow: var(--shadow2);
-    }
-
-    .card-sm {
-      background: var(--glass2);
-      border: 1px solid var(--border);
-      border-radius: var(--card-r2);
-      padding: 18px;
-    }
-
-    .card-accent {
-      background: linear-gradient(135deg, rgba(74, 222, 128, 0.12), rgba(34, 197, 94, 0.06));
-      border-color: var(--border2);
     }
 
     /* ── HOME SCREEN ── */
@@ -394,6 +524,12 @@
       padding: 32px;
       position: relative;
       overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .hero-main:hover {
+      box-shadow: 0 10px 40px rgba(74, 222, 128, 0.15);
+      transform: translateY(-2px);
     }
 
     .hero-main::before {
@@ -407,6 +543,12 @@
       font-family: 'Noto Sans JP';
       font-weight: 700;
       pointer-events: none;
+      transition: transform 0.5s ease-out;
+    }
+
+    .hero-main:hover::before {
+      transform: scale(1.05) rotate(5deg);
+      color: rgba(74, 222, 128, 0.06);
     }
 
     .hero-tag {
@@ -465,17 +607,19 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      transition: all 0.25s;
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       box-shadow: 0 8px 24px rgba(34, 197, 94, 0.3);
+      position: relative;
+      overflow: hidden;
     }
 
     .btn-primary:hover {
-      transform: translateY(-2px);
+      transform: translateY(-3px);
       box-shadow: 0 12px 32px rgba(34, 197, 94, 0.4);
     }
 
     .btn-primary:active {
-      transform: translateY(0);
+      transform: translateY(1px);
     }
 
     .btn-primary:disabled {
@@ -498,12 +642,15 @@
       align-items: center;
       gap: 8px;
       transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
     }
 
     .btn-ghost:hover {
       background: var(--glass3);
       border-color: var(--border2);
       color: var(--text);
+      transform: translateY(-2px);
     }
 
     .stat-grid-home {
@@ -517,11 +664,13 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 18px;
-      transition: border-color 0.2s;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
     .stat-card-home:hover {
       border-color: var(--border2);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
     }
 
     .stat-card-home .sc-label {
@@ -559,7 +708,7 @@
       height: 100%;
       background: linear-gradient(90deg, var(--accent2), var(--warm));
       border-radius: 6px;
-      transition: width 0.8s ease;
+      transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .tip-card {
@@ -571,6 +720,17 @@
       display: flex;
       align-items: flex-start;
       gap: 12px;
+      animation: floatTip 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatTip {
+      0% {
+        transform: translateY(0);
+      }
+
+      100% {
+        transform: translateY(-3px);
+      }
     }
 
     .tip-icon {
@@ -625,6 +785,28 @@
       border: 1px solid var(--border);
       border-radius: var(--card-r2);
       padding: 18px;
+      transition: border-color 0.3s;
+    }
+
+    .setting-group:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    /* Stagger entry for settings and dashboard items */
+    .stagger-item {
+      animation: slideInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(15px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .sg-title {
@@ -643,6 +825,16 @@
       padding: 10px 0;
       border-bottom: 1px solid var(--border);
       cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .check-row:hover {
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 8px;
+      padding-left: 8px;
+      padding-right: 8px;
+      margin-left: -8px;
+      margin-right: -8px;
     }
 
     .check-row:last-child {
@@ -691,7 +883,7 @@
       background: rgba(255, 255, 255, 0.1);
       border-radius: 24px;
       cursor: pointer;
-      transition: 0.3s;
+      transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       border: 1px solid var(--border);
     }
 
@@ -704,7 +896,7 @@
       top: 3px;
       background: rgba(255, 255, 255, 0.5);
       border-radius: 50%;
-      transition: 0.3s;
+      transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
     .toggle input:checked+.toggle-slider {
@@ -733,13 +925,14 @@
       cursor: pointer;
       border: 1px solid var(--border);
       background: var(--glass2);
-      transition: all 0.2s;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       font-size: 14px;
       color: var(--text2);
     }
 
     .radio-pill:hover {
       border-color: var(--border2);
+      transform: translateX(4px);
     }
 
     .radio-pill input {
@@ -755,7 +948,7 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: all 0.2s;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
     .radio-pill input:checked~* {
@@ -765,12 +958,14 @@
     .radio-pill:has(input:checked) {
       background: rgba(74, 222, 128, 0.08);
       border-color: var(--border2);
+      transform: translateX(6px);
     }
 
     .radio-pill:has(input:checked) .rp-dot {
       border-color: var(--accent);
       background: var(--accent);
       box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.2);
+      transform: scale(1.1);
     }
 
     .select95 {
@@ -784,27 +979,16 @@
       width: 100%;
       cursor: pointer;
       outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .select95:focus {
       border-color: var(--accent2);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
     }
 
     .select95 option {
       background: #0f2318;
-    }
-
-    .badge-count {
-      display: inline-flex;
-      align-items: center;
-      background: rgba(74, 222, 128, 0.12);
-      border: 1px solid var(--border2);
-      border-radius: 20px;
-      padding: 2px 10px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--accent3);
     }
 
     /* ── QUIZ SCREEN ── */
@@ -830,6 +1014,7 @@
       font-weight: 700;
       letter-spacing: 0.5px;
       text-transform: uppercase;
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
     .badge.g1 {
@@ -884,7 +1069,7 @@
       height: 100%;
       background: linear-gradient(90deg, var(--accent2), var(--warm));
       border-radius: 6px;
-      transition: width 0.6s ease;
+      transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .question-card {
@@ -897,6 +1082,7 @@
       position: relative;
       overflow: hidden;
       box-shadow: var(--glow);
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
     .question-card::before {
@@ -957,19 +1143,26 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      transition: all 0.2s;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       color: var(--text2);
       font-family: 'DM Sans', sans-serif;
       font-size: 14px;
       font-weight: 500;
       line-height: 1.4;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .choice-btn.stagger-item {
+      opacity: 0;
+      animation: slideInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .choice-btn:hover:not(.disabled) {
       background: rgba(74, 222, 128, 0.08);
       border-color: var(--border2);
       color: var(--text);
-      transform: translateY(-1px);
+      transform: translateY(-2px);
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
     }
 
@@ -1003,12 +1196,18 @@
       font-weight: 700;
       color: var(--text4);
       flex-shrink: 0;
-      transition: all 0.2s;
+      transition: all 0.3s;
+    }
+
+    .choice-btn:hover:not(.disabled) .choice-letter {
+      background: rgba(255, 255, 255, 0.15);
+      color: var(--text);
     }
 
     .choice-btn.correct .choice-letter {
       background: rgba(74, 222, 128, 0.2);
       color: var(--accent);
+      transform: scale(1.1) rotate(-5deg);
     }
 
     .choice-btn.incorrect .choice-letter {
@@ -1028,11 +1227,25 @@
       border: 1px solid transparent;
     }
 
+    /* Animation for feedback appearing */
+    @keyframes feedbackSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
     .feedback-bar.correct {
       background: var(--green-bg);
       border-color: rgba(74, 222, 128, 0.2);
       color: var(--accent3);
       display: flex;
+      animation: feedbackSlideUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
     .feedback-bar.wrong {
@@ -1040,6 +1253,7 @@
       border-color: rgba(248, 113, 113, 0.2);
       color: #fca5a5;
       display: flex;
+      animation: feedbackSlideUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
     /* ── DASHBOARD / LIST ── */
@@ -1061,15 +1275,22 @@
       font-weight: 500;
       cursor: pointer;
       color: var(--text3);
-      transition: all 0.2s;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       border: none;
       background: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dash-tab:hover {
+      color: var(--text);
     }
 
     .dash-tab.active {
       background: var(--glass3);
       color: var(--text);
       border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     }
 
     .verb-list {
@@ -1079,6 +1300,7 @@
       flex: 1;
       overflow-y: auto;
       max-height: calc(100vh - 320px);
+      padding-bottom: 20px;
     }
 
     .verb-row {
@@ -1089,12 +1311,14 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px 16px;
-      transition: all 0.2s;
+      transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
     .verb-row:hover {
       border-color: var(--border2);
       background: var(--glass3);
+      transform: translateX(6px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
     }
 
     .vr-kana {
@@ -1144,11 +1368,13 @@
       font-family: 'DM Sans', sans-serif;
       font-size: 14px;
       outline: none;
-      transition: border-color 0.2s;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
     .search-input:focus {
       border-color: var(--accent2);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+      transform: scale(1.01);
     }
 
     .search-input::placeholder {
@@ -1166,6 +1392,7 @@
       color: var(--text4);
       font-size: 14px;
       text-align: center;
+      animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
     .empty-state .es-icon {
@@ -1196,12 +1423,29 @@
       justify-content: center;
       font-size: 52px;
       box-shadow: 0 0 60px rgba(74, 222, 128, 0.15);
-      animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      animation: trophyPop 1s cubic-bezier(0.34, 1.56, 0.64, 1), floatTip 3s ease-in-out infinite alternate 1s;
+    }
+
+    @keyframes trophyPop {
+      0% {
+        transform: scale(0.2) rotate(-30deg);
+        opacity: 0;
+      }
+
+      50% {
+        transform: scale(1.1) rotate(10deg);
+        opacity: 1;
+      }
+
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
     }
 
     @keyframes popIn {
       from {
-        transform: scale(0.5);
+        transform: scale(0.9);
         opacity: 0;
       }
 
@@ -1216,6 +1460,8 @@
       font-size: 36px;
       font-weight: 800;
       letter-spacing: -1px;
+      animation: slideInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: 0.2s;
     }
 
     .finish-score {
@@ -1226,6 +1472,8 @@
       font-size: 15px;
       color: var(--text2);
       line-height: 1.8;
+      animation: slideInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+      animation-delay: 0.3s;
     }
 
     .finish-score strong {
@@ -1240,10 +1488,19 @@
       z-index: 500;
       background: rgba(0, 0, 0, 0.7);
       backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .dialog-overlay.active {
+      opacity: 1;
+      pointer-events: all;
     }
 
     .dialog-box {
@@ -1254,6 +1511,12 @@
       max-width: 380px;
       width: 100%;
       box-shadow: var(--shadow);
+      transform: scale(0.95) translateY(20px);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .dialog-overlay.active .dialog-box {
+      transform: scale(1) translateY(0);
     }
 
     .dialog-header {
@@ -1276,6 +1539,12 @@
       font-size: 20px;
       cursor: pointer;
       padding: 4px;
+      transition: transform 0.2s, color 0.2s;
+    }
+
+    .dialog-close:hover {
+      color: var(--text);
+      transform: rotate(90deg);
     }
 
     .dialog-body {
@@ -1298,6 +1567,7 @@
       right: 0;
       background: rgba(10, 26, 15, 0.95);
       backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border-top: 1px solid var(--border);
       z-index: 200;
       padding: 8px 0 4px;
@@ -1323,15 +1593,23 @@
       text-transform: uppercase;
       border: none;
       background: none;
-      transition: color 0.2s;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      overflow: hidden;
     }
 
     .bn-item.active {
       color: var(--accent);
+      transform: translateY(-2px);
     }
 
     .bn-item .bn-icon {
       font-size: 20px;
+      transition: transform 0.3s;
+    }
+
+    .bn-item.active .bn-icon {
+      transform: scale(1.15);
     }
 
     @media (max-width: 768px) {
@@ -1343,22 +1621,6 @@
     /* ── UTILITIES ── */
     .hidden {
       display: none !important;
-    }
-
-    .flex {
-      display: flex;
-    }
-
-    .gap-2 {
-      gap: 8px;
-    }
-
-    .mt-auto {
-      margin-top: auto;
-    }
-
-    .w-full {
-      width: 100%;
     }
 
     .text-accent {
@@ -1430,8 +1692,8 @@
         <span class="ni">📖</span> Verb List
       </div>
 
-      <div class="sidebar-label">Progress</div>
-      <div class="sidebar-stats">
+      <div class="sidebar-label stagger-item" style="animation-delay: 0.1s;">Progress</div>
+      <div class="sidebar-stats stagger-item" style="animation-delay: 0.2s;">
         <div class="sidebar-stats-title">Global Stats</div>
         <div class="ss-row">
           <span class="ss-label">Mastery</span>
@@ -1450,8 +1712,8 @@
         </div>
       </div>
 
-      <div style="margin-top:12px;">
-        <button class="btn-ghost w-full" onclick="showAbout()" style="font-size:13px; justify-content:center;">
+      <div style="margin-top:12px;" class="stagger-item" style="animation-delay: 0.3s;">
+        <button class="btn-ghost" onclick="showAbout()" style="width: 100%; font-size:13px; justify-content:center;">
           ❓ About
         </button>
       </div>
@@ -1463,38 +1725,33 @@
       <!-- ░░ HOME SCREEN ░░ -->
       <div id="screen-start" class="screen active">
         <div class="home-hero">
-          <div class="hero-main">
+          <div class="hero-main stagger-item" style="animation-delay: 0s;">
             <div class="hero-tag">✦ JLPT N5 / N4</div>
             <h1 class="hero-title">Master Japanese<br><span>Verbs.</span></h1>
             <p class="hero-desc">419 essential dynamic verbs through precision training, spaced repetition, and
               intelligent review.</p>
             <div class="hero-btns">
-              <button class="btn-primary" onclick="showSettings()">
-                ▶ &nbsp;Start Training
-              </button>
-              <button class="btn-ghost" id="btn-resume" onclick="resumeTest()" style="display:none">
-                ⏩ Resume
-              </button>
-              <button class="btn-ghost" onclick="showDashboard()">
-                📖 Verb List
-              </button>
+              <button class="btn-primary" onclick="showSettings()">▶ &nbsp;Start Training</button>
+              <button class="btn-ghost" id="btn-resume" onclick="resumeTest()" style="display:none">⏩ Resume</button>
+              <button class="btn-ghost" onclick="showDashboard()">📖 Verb List</button>
             </div>
           </div>
 
           <div style="display:flex; flex-direction:column; gap:12px;">
             <div class="stat-grid-home">
-              <div class="stat-card-home">
+              <div class="stat-card-home stagger-item" style="animation-delay: 0.1s;">
                 <div class="sc-label">Global Mastery</div>
-                <div class="sc-val" id="home-stat-mastery">0%</div>
+                <div class="sc-val" id="home-stat-mastery">0<span style="font-size: 20px">%</span></div>
                 <div class="sc-sub">of all verbs</div>
               </div>
-              <div class="stat-card-home" style="cursor:pointer" onclick="showDashboard()">
+              <div class="stat-card-home stagger-item" style="cursor:pointer; animation-delay: 0.2s;"
+                onclick="showDashboard()">
                 <div class="sc-label">Weak Focus</div>
                 <div class="sc-val" id="home-stat-weak" style="color:#f87171">0</div>
                 <div class="sc-sub">needs practice</div>
               </div>
             </div>
-            <div class="stat-card-home">
+            <div class="stat-card-home stagger-item" style="animation-delay: 0.3s;">
               <div class="sc-label">Verb Database</div>
               <div class="progress-bar-home">
                 <div class="progress-fill-home" id="home-stat-progress-bar" style="width:0%"></div>
@@ -1507,7 +1764,7 @@
           </div>
         </div>
 
-        <div class="tip-card">
+        <div class="tip-card stagger-item" style="animation-delay: 0.4s;">
           <div class="tip-icon">💡</div>
           <div>
             <div class="tip-label">Tip of the Day</div>
@@ -1522,7 +1779,7 @@
         <div class="settings-grid">
 
           <div style="display:flex; flex-direction:column; gap:12px;">
-            <div class="setting-group">
+            <div class="setting-group stagger-item" style="animation-delay: 0s;">
               <div class="sg-title">🎯 Difficulty Levels</div>
               <div class="check-row" onclick="toggle('level-n5')">
                 <div class="cr-left">
@@ -1546,7 +1803,7 @@
               </div>
             </div>
 
-            <div class="setting-group">
+            <div class="setting-group stagger-item" style="animation-delay: 0.1s;">
               <div class="sg-title">🔀 Sequence</div>
               <div class="check-row" onclick="toggle('randomize-questions')">
                 <div class="cr-left">
@@ -1570,7 +1827,7 @@
           </div>
 
           <div style="display:flex; flex-direction:column; gap:12px;">
-            <div class="setting-group">
+            <div class="setting-group stagger-item" style="animation-delay: 0.2s;">
               <div class="sg-title">🔤 Display Script</div>
               <div class="radio-group">
                 <label class="radio-pill">
@@ -1591,7 +1848,7 @@
               </div>
             </div>
 
-            <div class="setting-group">
+            <div class="setting-group stagger-item" style="animation-delay: 0.3s;">
               <div class="sg-title">🌐 Language Flow</div>
               <select class="select95" id="direction-mode">
                 <option value="jp-en">Japanese → English</option>
@@ -1601,14 +1858,12 @@
           </div>
         </div>
 
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;" class="stagger-item" style="animation-delay: 0.4s;">
           <button class="btn-primary" onclick="startNewTest()"
             style="flex:1; min-width:140px; justify-content:center; padding:14px;">
             ▶ &nbsp;Start Training
           </button>
-          <button class="btn-ghost" onclick="showScreen('start')" style="padding:14px 24px;">
-            ← Back
-          </button>
+          <button class="btn-ghost" onclick="showScreen('start')" style="padding:14px 24px;">← Back</button>
         </div>
       </div>
 
@@ -1629,7 +1884,7 @@
           <div class="prog-fill" id="quiz-progress-bar" style="width:0%"></div>
         </div>
 
-        <div class="question-card">
+        <div class="question-card" id="quiz-question-card">
           <div class="q-dir" id="quiz-direction-label">Japanese → English</div>
           <div class="q-text" id="quiz-question">---</div>
           <div class="q-sub" id="quiz-sub-label"></div>
@@ -1643,7 +1898,7 @@
         </div>
 
         <button id="btn-quiz-next" class="btn-primary hidden" onclick="nextQuestion()"
-          style="width:100%; justify-content:center; padding:14px;">
+          style="width:100%; justify-content:center; padding:14px; margin-top: 10px;">
           Continue →
         </button>
       </div>
@@ -1665,7 +1920,7 @@
           </div>
         </div>
 
-        <div class="dash-tabs">
+        <div class="dash-tabs stagger-item" style="animation-delay: 0s;">
           <button class="dash-tab active" onclick="switchTab('weak')">⚠ Weak Verbs</button>
           <button class="dash-tab" onclick="switchTab('all')">📖 All Verbs</button>
         </div>
@@ -1680,7 +1935,7 @@
         </div>
 
         <div id="tab-all" style="flex:1; display:none; flex-direction:column;">
-          <div class="search-row">
+          <div class="search-row stagger-item" style="animation-delay: 0.1s;">
             <input class="search-input" id="search-verbs" placeholder="Search kana, kanji, or meaning…"
               oninput="renderAllVerbs()" />
             <select class="select95" id="filter-level" style="max-width:130px;" onchange="renderAllVerbs()">
@@ -1702,18 +1957,19 @@
             Every verb correctly identified.<br>
             <strong id="finish-score-text"></strong>
           </div>
-          <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top: 10px;"
+            class="stagger-item" style="animation-delay: 0.4s;">
             <button class="btn-primary" onclick="showSettings()">▶ Play Again</button>
             <button class="btn-ghost" onclick="showScreen('start')">🏠 Home</button>
           </div>
         </div>
       </div>
 
-    </main><!-- /main -->
-  </div><!-- /app -->
+    </main>
+  </div>
 
   <!-- ── ABOUT DIALOG ── -->
-  <div class="dialog-overlay hidden" id="about-dialog">
+  <div class="dialog-overlay" id="about-dialog">
     <div class="dialog-box">
       <div class="dialog-header">
         <div class="dialog-title">語彙マスター</div>
@@ -1771,6 +2027,67 @@
     function updateClock() { const n = new Date(), h = String(n.getHours()).padStart(2, '0'), m = String(n.getMinutes()).padStart(2, '0'); document.getElementById('clock').textContent = h + ':' + m; }
     setInterval(updateClock, 1000); updateClock();
 
+    // ── Animation Utilities ──
+    function createRipple(e) {
+      const button = e.currentTarget;
+      const circle = document.createElement("span");
+      const diameter = Math.max(button.clientWidth, button.clientHeight);
+      const radius = diameter / 2;
+      circle.style.width = circle.style.height = `${diameter}px`;
+      circle.style.left = `${e.clientX - button.getBoundingClientRect().left - radius}px`;
+      circle.style.top = `${e.clientY - button.getBoundingClientRect().top - radius}px`;
+      circle.classList.add("ripple");
+      const ripple = button.getElementsByClassName("ripple")[0];
+      if (ripple) { ripple.remove(); }
+      button.appendChild(circle);
+    }
+
+    function addRipples() {
+      const buttons = document.querySelectorAll('.btn-primary, .btn-ghost, .nav-item, .dash-tab');
+      buttons.forEach(b => {
+        b.removeEventListener('click', createRipple);
+        b.addEventListener('click', createRipple);
+      });
+    }
+
+    function animateValue(obj, start, end, duration) {
+      let startTimestamp = null;
+      const step = (timestamp) => {
+        if (!startTimestamp) startTimestamp = timestamp;
+        const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+        obj.innerHTML = Math.floor(progress * (end - start) + start) + (obj.dataset.suffix || '');
+        if (progress < 1) {
+          window.requestAnimationFrame(step);
+        }
+      };
+      window.requestAnimationFrame(step);
+    }
+
+    function shootConfetti() {
+      const colors = ['#4ade80', '#22c55e', '#a3e635', '#f87171', '#fbbf24', '#60a5fa'];
+      for (let i = 0; i < 60; i++) {
+        const conf = document.createElement('div');
+        conf.className = 'confetti';
+        conf.style.left = 50 + (Math.random() * 20 - 10) + 'vw';
+        conf.style.top = '50vh';
+        conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        document.body.appendChild(conf);
+
+        const angle = Math.random() * Math.PI * 2;
+        const velocity = 15 + Math.random() * 25;
+        const tx = Math.cos(angle) * velocity * 15;
+        const ty = Math.sin(angle) * velocity * 15 - 150;
+
+        conf.animate([
+          { transform: `translate(0,0) rotate(0)`, opacity: 1 },
+          { transform: `translate(${tx}px, ${ty}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+        ], {
+          duration: 1500 + Math.random() * 1000,
+          easing: 'cubic-bezier(0.25, 1, 0.5, 1)'
+        }).onfinish = () => conf.remove();
+      }
+    }
+
     // ── Tips ──
     const TIPS = ["Group I verbs (u-verbs) conjugate differently from Group II (ru-verbs). Practice both!", "する & くる are irregular Group III verbs. Memorize them first!", "The て-form is essential for linking actions and progressive tenses.", "Transitive and intransitive verb pairs are very important in Japanese!", "N5 verbs form the foundation. Master them before moving to N4.", "Use the Weak Verb Focus test to drill your trouble spots!", "Randomizing questions prevents pattern memorization — keep it on!"];
     document.getElementById('tip-text').textContent = TIPS[Math.floor(Math.random() * TIPS.length)];
@@ -1785,7 +2102,9 @@
       if (ss) sessionStats = ss;
       document.getElementById('count-n5').textContent = rawData.filter(v => v.level === "N5").length + ' verbs';
       document.getElementById('count-n4').textContent = rawData.filter(v => v.level === "N4").length + ' verbs';
-      updateDash();
+
+      updateDash(true);
+      addRipples();
     };
 
     function showResume(show) {
@@ -1795,27 +2114,56 @@
       });
     }
 
-    function updateDash() {
+    function updateDash(initialLoad = false) {
       const pct = Math.floor((sessionStats.totalMasteredOverall / rawData.length) * 100);
-      document.getElementById('home-stat-mastery').textContent = pct + '%';
-      document.getElementById('home-stat-weak').textContent = weakVerbIds.size;
-      document.getElementById('home-stat-count').textContent = sessionStats.totalMasteredOverall + '/' + rawData.length;
+
+      // Animate numbers
+      const elMastery = document.getElementById('home-stat-mastery');
+      elMastery.dataset.suffix = '<span style="font-size: 20px">%</span>';
+
+      const elWeak = document.getElementById('home-stat-weak');
+      const elCount = document.getElementById('home-stat-count');
+
+      if (initialLoad) {
+        animateValue(elMastery, 0, pct, 1000);
+        animateValue(elWeak, 0, weakVerbIds.size, 1000);
+        elCount.innerHTML = `0/${rawData.length}`;
+        setTimeout(() => elCount.innerHTML = `${sessionStats.totalMasteredOverall}/${rawData.length}`, 100);
+      } else {
+        elMastery.innerHTML = pct + elMastery.dataset.suffix;
+        elWeak.innerHTML = weakVerbIds.size;
+        elCount.innerHTML = sessionStats.totalMasteredOverall + '/' + rawData.length;
+      }
+
       document.getElementById('home-stat-progress-bar').style.width = pct + '%';
       document.getElementById('sb-mastery').textContent = pct + '%';
       document.getElementById('sb-bar').style.width = pct + '%';
       document.getElementById('sb-weak').textContent = weakVerbIds.size;
       document.getElementById('sb-count').textContent = sessionStats.totalMasteredOverall + '/' + rawData.length;
-      document.getElementById('streak-badge').textContent = streak + '🔥';
+
+      const badge = document.getElementById('streak-badge');
+      if (streak > parseInt(badge.textContent)) {
+        badge.classList.remove('pop');
+        void badge.offsetWidth; // trigger reflow
+        badge.classList.add('pop');
+      }
+      badge.textContent = streak + '🔥';
     }
 
     // ── Screen nav ──
     function showScreen(id) {
       document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
       document.getElementById('screen-' + id).classList.add('active');
-      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.querySelectorAll('.nav-item, .bn-item').forEach(n => n.classList.remove('active'));
+
       const navMap = { start: 'nav-home', settings: 'nav-train', quiz: 'nav-train', dashboard: 'nav-list' };
       const ni = document.getElementById(navMap[id]);
       if (ni) ni.classList.add('active');
+
+      const bnMap = { start: 0, settings: 1, quiz: 1, dashboard: 2 };
+      const bns = document.querySelectorAll('.bn-item');
+      if (bns[bnMap[id]]) bns[bnMap[id]].classList.add('active');
+
       updateDash();
     }
     function showSettings() { showScreen('settings'); }
@@ -1859,6 +2207,13 @@
       const v = appState.currentQuestion;
       const isJpEn = appState.settings.direction === 'jp-en';
       document.getElementById('quiz-direction-label').textContent = isJpEn ? 'Japanese → English' : 'English → Japanese';
+
+      const qCard = document.getElementById('quiz-question-card');
+      qCard.classList.remove('stagger-item');
+      void qCard.offsetWidth; // Reflow
+      qCard.style.animation = 'none';
+      setTimeout(() => qCard.style.animation = 'popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards', 10);
+
       const qEl = document.getElementById('quiz-question');
       const subEl = document.getElementById('quiz-sub-label');
       if (isJpEn) {
@@ -1875,14 +2230,16 @@
       const correctVal = isJpEn ? v.meaning : getJapaneseText(v);
       const dist = genDistractors(v, isJpEn);
       const choices = shuffle([correctVal, ...dist]);
+
       const grid = document.getElementById('quiz-options');
       grid.innerHTML = '';
       const letters = ['A', 'B', 'C', 'D'];
       choices.forEach((c, i) => {
         const btn = document.createElement('button');
-        btn.className = 'choice-btn';
+        btn.className = 'choice-btn stagger-item';
+        btn.style.animationDelay = `${i * 0.1}s`;
         btn.innerHTML = '<span class="choice-letter">' + letters[i] + '</span>' + c;
-        btn.onclick = () => handleAnswer(c, btn, correctVal);
+        btn.onclick = (e) => { createRipple(e); handleAnswer(c, btn, correctVal); };
         grid.appendChild(btn);
       });
     }
@@ -1909,13 +2266,21 @@
       appState.isAnswering = true;
       const isCorrect = choice === correctVal;
       const verb = appState.currentQuestion;
+
       document.querySelectorAll('.choice-btn').forEach(b => {
         b.classList.add('disabled'); b.onclick = null;
-        if (b.innerHTML.includes(correctVal)) b.classList.add('correct');
-        else if (b === btn && !isCorrect) b.classList.add('incorrect');
+        if (b.innerHTML.includes(correctVal)) {
+          b.classList.add('correct');
+          if (b === btn) b.classList.add('anim-pulse');
+        } else if (b === btn && !isCorrect) {
+          b.classList.add('incorrect');
+          b.classList.add('anim-shake');
+        }
       });
+
       const fb = document.getElementById('feedback-bar');
       const ft = document.getElementById('feedback-text');
+
       if (isCorrect) {
         fb.className = 'feedback-bar correct'; fb.style.display = 'flex';
         streak++; ft.textContent = '✅ Correct! ' + (streak > 1 ? '🔥 ' + streak + ' streak!' : 'Well done.');
@@ -1927,7 +2292,7 @@
           await saveToDB('overallStats', sessionStats);
         }
         appState.currentQuestion = null;
-        setTimeout(() => { appState.masteredCount === appState.totalInitial ? finishSession() : nextQuestion(); }, 900);
+        setTimeout(() => { appState.masteredCount === appState.totalInitial ? finishSession() : nextQuestion(); }, 1200);
       } else {
         fb.className = 'feedback-bar wrong'; fb.style.display = 'flex';
         streak = 0; ft.textContent = '❌ Incorrect — Answer: ' + correctVal;
@@ -1935,6 +2300,7 @@
         appState.queue.push(verb); appState.currentQuestion = null;
         document.getElementById('btn-quiz-next').classList.remove('hidden');
       }
+
       if (appState.testType !== 'weak') await saveToDB('currentSession', appState);
       updateDash(); updateProgress();
     }
@@ -1954,6 +2320,7 @@
       appState.currentQuestion = null; appState.queue = [];
       saveToDB('currentSession', null); showResume(false);
       showScreen('finish');
+      setTimeout(shootConfetti, 400);
     }
 
     // ── Dashboard ──
@@ -1979,8 +2346,10 @@
       empty.classList.add('hidden'); wb.classList.remove('hidden');
       list.innerHTML = '';
       const gm = { I: 'g1', II: 'g2', III: 'g3' };
-      weak.forEach(v => {
-        const d = document.createElement('div'); d.className = 'verb-row';
+      weak.forEach((v, index) => {
+        const d = document.createElement('div');
+        d.className = 'verb-row stagger-item';
+        d.style.animationDelay = `${Math.min(index * 0.05, 0.5)}s`;
         d.innerHTML = '<span class="vr-kana">' + v.kana + '</span><span class="vr-meaning">' + v.meaning + '</span><div class="vr-badges"><span class="badge ' + (gm[v.group] || 'g1') + '">G' + v.group + '</span><span class="badge ' + (v.level === 'N5' ? 'n5' : 'n4') + '">' + v.level + '</span></div>';
         list.appendChild(d);
       });
@@ -1997,18 +2366,26 @@
         return ml && ms;
       });
       const gm = { I: 'g1', II: 'g2', III: 'g3' };
-      filtered.forEach(v => {
-        const d = document.createElement('div'); d.className = 'verb-row';
+
+      // Implement pagination/lazy load animation if list is too large to prevent lagging
+      const maxAnimate = 20;
+      filtered.forEach((v, index) => {
+        const d = document.createElement('div');
+        d.className = 'verb-row';
+        if (index < maxAnimate) {
+          d.classList.add('stagger-item');
+          d.style.animationDelay = `${index * 0.03}s`;
+        }
         const isWeak = weakVerbIds.has(v.id);
-        d.innerHTML = '<span class="vr-kana">' + v.kana + '</span><span class="vr-kanji">' + v.kanji + '</span><span class="vr-meaning">' + v.meaning + '</span><div class="vr-badges"><span class="badge ' + (gm[v.group] || 'g1') + '">G' + v.group + '</span><span class="badge ' + (v.level === 'N5' ? 'n5' : 'n4') + '">' + v.level + '</span>' + (isWeak ? '<span style="color:#f87171;font-size:12px;">⚠</span>' : '') + '</div>';
+        d.innerHTML = '<span class="vr-kana">' + v.kana + '</span><span class="vr-kanji">' + v.kanji + '</span><span class="vr-meaning">' + v.meaning + '</span><div class="vr-badges"><span class="badge ' + (gm[v.group] || 'g1') + '">G' + v.group + '</span><span class="badge ' + (v.level === 'N5' ? 'n5' : 'n4') + '">' + v.level + '</span>' + (isWeak ? '<span style="color:#f87171;font-size:12px; margin-left: 4px; animation: pulseGlowIcon 2s infinite alternate;">⚠</span>' : '') + '</div>';
         list.appendChild(d);
       });
-      if (!filtered.length) list.innerHTML = '<div class="empty-state"><div class="es-icon">🔍</div><div>No verbs found.</div></div>';
+      if (!filtered.length) list.innerHTML = '<div class="empty-state stagger-item"><div class="es-icon">🔍</div><div>No verbs found.</div></div>';
     }
 
     // ── About ──
-    function showAbout() { document.getElementById('about-dialog').classList.remove('hidden'); }
-    function closeAbout() { document.getElementById('about-dialog').classList.add('hidden'); }
+    function showAbout() { document.getElementById('about-dialog').classList.add('active'); }
+    function closeAbout() { document.getElementById('about-dialog').classList.remove('active'); }
 
     // ── Utils ──
     function shuffle(arr) { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; }
